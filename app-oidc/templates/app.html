@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Bienvenue, {{ user.name }}</h1>
+  <p class="ok">Acces autorise : tu es membre de <code>GG_IT</code>.</p>
+  <h3>Claims du jeton OIDC</h3>
+  <table>
+    <tr><th>Attribut</th><th>Valeur</th></tr>
+    <tr><td>name</td><td>{{ user.name }}</td></tr>
+    <tr><td>preferred_username</td><td>{{ user.preferred_username }}</td></tr>
+    <tr><td>email</td><td>{{ user.email }}</td></tr>
+    <tr><td>groups</td><td>{{ groups | join(", ") }}</td></tr>
+  </table>
+  <p style="margin-top:20px"><a class="btn gray" href="/logout">Se deconnecter</a></p>
+{% endblock %}

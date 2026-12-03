@@ -1,0 +1,26 @@
+// ============================================================
+// Detection : Kerberoasting
+// Source    : SecurityEvent, EventID 4769 (demande de ticket TGS)
+// Signal     : TicketEncryptionType 0x17 (RC4-HMAC) sur un compte
+//              de service (hors krbtgt et comptes machine $).
+// MITRE      : TA0006 Credential Access / T1558.003 Kerberoasting
+// Note       : les champs du 4769 ne sont pas parses en colonnes
+//              dediees sur cet espace -> on les extrait du XML brut
+//              (champ EventData). Technique utile quand un champ
+//              n'est pas dans le schema de la table.
+// ============================================================
+SecurityEvent
+| where EventID == 4769
+| extend SvcName   = extract(@'<Data Name="ServiceName">([^<]+)</Data>', 1, EventData)
+| extend EncType   = extract(@'<Data Name="TicketEncryptionType">([^<]+)</Data>', 1, EventData)
+| extend Requestor = extract(@'<Data Name="TargetUserName">([^<]+)</Data>', 1, EventData)
+| extend SrcIP     = extract(@'<Data Name="IpAddress">([^<]+)</Data>', 1, EventData)
+| where EncType == "0x17"                                 // RC4 = faible, ciblee par Kerberoasting
+| where SvcName !endswith "$" and SvcName != "krbtgt"     // exclut comptes machine + krbtgt
+| where Requestor !endswith "$"
+| summarize
+    RequestCount = count(),
+    TargetedSPNs = make_set(SvcName, 20),
+    DistinctSPNs = dcount(SvcName)
+    by Requestor, SrcIP, Computer, bin(TimeGenerated, 10m)
+| extend SpnSample = tostring(TargetedSPNs[0])

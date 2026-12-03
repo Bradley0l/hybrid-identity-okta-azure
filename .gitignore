@@ -1,0 +1,23 @@
+# ===== Secrets (NE JAMAIS committer) =====
+.env
+**/.env
+*.key
+*.pem
+!**/.env.example
+
+# ===== Python =====
+__pycache__/
+*.pyc
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# ===== OS / editeurs =====
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# ===== Captures d ecran (peuvent contenir des secrets - a curer avant publication) =====
+captures/

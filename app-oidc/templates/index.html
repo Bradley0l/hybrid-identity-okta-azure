@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Demo OIDC - andre.lab</h1>
+  <p>Cette application ne gere aucun mot de passe. La connexion est deleguee
+  a <strong>Okta</strong>, qui verifie l'identite dans l'<strong>Active Directory</strong>.</p>
+  <p>Acces reserve au groupe <code>GG_IT</code>.</p>
+  {% if user %}
+    <p>Connecte : <strong>{{ user.name }}</strong></p>
+    <a class="btn" href="/app">Ouvrir l'application</a>
+    <a class="btn gray" href="/logout">Se deconnecter</a>
+  {% else %}
+    <a class="btn" href="/login">Se connecter avec Okta</a>
+  {% endif %}
+{% endblock %}

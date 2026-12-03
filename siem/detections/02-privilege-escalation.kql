@@ -1,0 +1,25 @@
+// ============================================================
+// Detection : Ajout d'un compte a un groupe privilegie
+// Source    : SecurityEvent
+//             4728 = membre ajoute a un groupe global
+//             4732 = membre ajoute a un groupe local
+//             4756 = membre ajoute a un groupe universel
+// MITRE      : TA0004 Privilege Escalation / T1098 Account Manipulation
+// Logique    : alerte des qu'un compte est ajoute a un groupe
+//              a hauts privileges (Domain Admins, etc.).
+// ============================================================
+let privGroups = dynamic([
+    "Domain Admins","Enterprise Admins","Schema Admins",
+    "Administrators","Account Operators","Backup Operators",
+    "Server Operators","Group Policy Creator Owners","GG_IT"]);
+SecurityEvent
+| where EventID in (4728, 4732, 4756)
+| where TargetUserName in~ (privGroups)
+| extend AddedMemberCN = extract(@"CN=([^,]+)", 1, MemberName)
+| project
+    TimeGenerated,
+    Computer,
+    EventID,
+    Group       = TargetUserName,
+    Actor       = SubjectUserName,
+    AddedMember = coalesce(AddedMemberCN, MemberName)

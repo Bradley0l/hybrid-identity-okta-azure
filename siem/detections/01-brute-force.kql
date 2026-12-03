@@ -1,0 +1,21 @@
+// ============================================================
+// Detection : Brute-force / Password spray sur comptes AD
+// Source    : Windows Security Events (table SecurityEvent)
+//             EventID 4625 = echec de connexion
+// MITRE      : TA0006 Credential Access / T1110 Brute Force
+// Logique    : >= 10 echecs depuis une meme source en 5 min.
+//              Si >= 5 comptes distincts vises -> Password spray,
+//              sinon -> Brute force sur un compte.
+// ============================================================
+SecurityEvent
+| where EventID == 4625
+| summarize
+    FailedCount      = count(),
+    DistinctAccounts = dcount(TargetAccount),
+    Accounts         = make_set(TargetAccount, 10),
+    LogonTypes       = make_set(LogonType, 5)
+    by IpAddress, Computer, bin(TimeGenerated, 5m)
+| where FailedCount >= 10
+| extend AttackType = iff(DistinctAccounts >= 5, "Password spray", "Brute force sur un compte")
+// Colonne scalaire pour le mappage d'entites de la regle d'analyse
+| extend AccountName = tostring(Accounts[0])
